@@ -7,6 +7,7 @@ import { ObjectId } from 'mongodb'
 import { MongoMemoryServer } from 'mongodb-memory-server'
 
 import { close, connect } from '../src/index'
+import { Color } from './color'
 import { IUser, User, UserCollection } from './user'
 
 let mongoServerInstance: MongoMemoryServer
@@ -120,6 +121,45 @@ describe('Document', () => {
 
     expect(actualResult).toEqual(expectedResult)
     expect(console.error).toHaveBeenCalledTimes(2)
+  })
+
+  test('should distinguish missing, empty and populated child arrays', () => {
+    class TestUser extends User {
+      hydrateColors(colors?: Color[]) {
+        return this.hydrateInterfaceArray(Color, Color.Build, colors)
+      }
+    }
+
+    const user = new TestUser()
+    expect(new User({}).colors).toBeUndefined()
+    expect(user.hydrateColors(undefined)).toBeUndefined()
+    expect(user.hydrateColors([])).toEqual([])
+
+    const red = new Color('red', 0.5)
+    const populated = new User({ colors: [red, { hue: 'blue', alpha: 1 }] })
+    expect(populated.colors).toHaveLength(2)
+    expect(populated.colors[0]).toBe(red)
+    expect(populated.colors[1]).toBeInstanceOf(Color)
+    expect(populated.colors[1].hue).toBe('blue')
+  })
+
+  test('should preserve empty child arrays on insert and update', async () => {
+    const user = new User({ colors: [] })
+    expect(user.colors).toEqual([])
+    expect(user.toJSON()).toMatchObject({ colors: [] })
+    expect(await user.save()).toBe(true)
+    const inserted = await UserCollection.findOne({ _id: user._id })
+    expect(inserted?.colors).toEqual([])
+
+    user.colors = [new Color('red', 0.5)]
+    expect(await user.save()).toBe(true)
+    const populated = await UserCollection.findOne({ _id: user._id })
+    expect(populated?.colors[0]).toBeInstanceOf(Color)
+
+    user.fillData({ colors: [] })
+    expect(await user.save()).toBe(true)
+    const cleared = await UserCollection.findOne({ _id: user._id })
+    expect(cleared?.colors).toEqual([])
   })
 
   test('should create a user with array values', async () => {

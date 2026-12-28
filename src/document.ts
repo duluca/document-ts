@@ -37,12 +37,13 @@ export abstract class Document<TDocument extends IDocument>
     return element instanceof objectType ? element : hydrator(element)
   }
 
+  /** Omitted or undefined input stays undefined. An explicit empty array stays empty. */
   protected hydrateInterfaceArray<TInterface extends TObject, TObject extends object>(
     objectType: new () => TObject,
     hydrator: (data: Partial<TInterface>) => TObject,
-    objectArray: Partial<TInterface>[]
+    objectArray?: Partial<TInterface>[]
   ): TObject[] | undefined {
-    if (!objectArray || objectArray.length === 0) {
+    if (!objectArray) {
       return undefined
     }
     return objectArray.map((e) => this.hydrateInterface(objectType, hydrator, e))
