@@ -34,14 +34,12 @@ export function Serialize(
     if (child && typeof child[strategyFunc] === 'function') {
       serializationTarget[key] = child[strategyFunc]()
     } else if (Array.isArray(child)) {
-      if (child.length > 0) {
-        serializationTarget[key] = []
-        for (const cc of child) {
-          if (typeof cc === 'object') {
-            serializationTarget[key].push(Serialize(strategy, cc as ISerializable))
-          } else {
-            serializationTarget[key].push(cc)
-          }
+      serializationTarget[key] = []
+      for (const cc of child) {
+        if (typeof cc === 'object') {
+          serializationTarget[key].push(Serialize(strategy, cc as ISerializable))
+        } else {
+          serializationTarget[key].push(cc)
         }
       }
     } else {
