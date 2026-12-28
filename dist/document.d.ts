@@ -10,7 +10,8 @@ export declare abstract class Document<TDocument extends IDocument> implements I
     protected abstract getPropertiesToExclude(): string[];
     protected abstract fillData(data?: Partial<TDocument>): void;
     protected hydrateInterface<TInterface extends TObject, TObject extends object>(objectType: new () => TObject, hydrator: (data: Partial<TInterface>) => TObject, element: Partial<TInterface>): TObject;
-    protected hydrateInterfaceArray<TInterface extends TObject, TObject extends object>(objectType: new () => TObject, hydrator: (data: Partial<TInterface>) => TObject, objectArray: Partial<TInterface>[]): TObject[] | undefined;
+    /** Omitted or undefined input stays undefined. An explicit empty array stays empty. */
+    protected hydrateInterfaceArray<TInterface extends TObject, TObject extends object>(objectType: new () => TObject, hydrator: (data: Partial<TInterface>) => TObject, objectArray?: Partial<TInterface>[]): TObject[] | undefined;
     private hasObjectId;
     save(options?: InsertOneOptions | UpdateOptions): Promise<boolean>;
     delete(): Promise<DeleteResult>;
